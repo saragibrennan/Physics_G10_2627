@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Measurement & Dimensions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; overflow: hidden; background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 100%); }
+    .slide-container { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; position: relative; }
+    .slide { width: 100%; height: 100%; display: none; flex-direction: column; padding: 80px 60px 100px 60px; opacity: 0; transition: opacity 0.4s ease; overflow-y: auto; }
+    .slide.active { display: flex; opacity: 1; }
+    .slide-content { max-width: 1200px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+    .progress-container { position: fixed; top: 0; left: 0; right: 0; height: 6px; background: rgba(0,0,0,0.1); z-index: 1000; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #4F46E5, #14B8A6); transition: width 0.3s ease; width: 0%; }
+    .timer-container { position: fixed; top: 20px; right: 30px; background: white; padding: 10px 20px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 1000; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; color: #4F46E5; border: 2px solid #E2E8F0; }
+    .timer-container.warning { border-color: #F59E0B; color: #F59E0B; animation: pulse 1s infinite; }
+    .timer-container.danger { border-color: #EF4444; color: #EF4444; animation: pulse 0.5s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .nav-container { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -4px 20px rgba(0,0,0,0.08); z-index: 1000; }
+    .nav-btn { padding: 10px 24px; border-radius: 10px; border: none; font-family: 'Poppins', sans-serif; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 14px; }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .nav-btn-primary { background: #4F46E5; color: white; }
+    .nav-btn-primary:hover:not(:disabled) { background: #4338CA; transform: translateY(-2px); }
+    .nav-btn-secondary { background: #F1F5F9; color: #475569; }
+    .nav-btn-secondary:hover:not(:disabled) { background: #E2E8F0; }
+    .slide-indicator { font-family: 'Poppins', sans-serif; font-weight: 500; color: #64748B; font-size: 14px; }
+    .card { background: white; border-radius: 16px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #E2E8F0; transition: all 0.3s; }
+    .card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.1); transform: translateY(-2px); }
+    .badge { display: inline-block; padding: 6px 16px; border-radius: 50px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .badge-dimension { background: #EDE9FE; color: #4F46E5; }
+    .badge-scientific { background: #CCFBF1; color: #0F766E; }
+    .badge-significant { background: #FEF3C7; color: #B45309; }
+    .click-reveal { background: #F1F5F9; border-radius: 12px; padding: 16px 20px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; margin: 8px 0; }
+    .click-reveal:hover { border-color: #4F46E5; background: #EEF2FF; }
+    .click-reveal.revealed { background: #ECFDF5; border-color: #14B8A6; }
+    .reveal-content { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #CBD5E1; }
+    .click-reveal.revealed .reveal-content { display: block; }
+    .quiz-option { background: white; border: 2px solid #E2E8F0; border-radius: 12px; padding: 14px 20px; cursor: pointer; transition: all 0.2s; margin: 8px 0; display: flex; align-items: center; gap: 12px; }
+    .quiz-option:hover { border-color: #4F46E5; background: #F5F3FF; }
+    .quiz-option.correct { border-color: #14B8A6; background: #F0FDFA; }
+    .quiz-option.wrong { border-color: #EF4444; background: #FEF2F2; }
+    .quiz-option .radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; }
+    .quiz-option.correct .radio { border-color: #14B8A6; background: #14B8A6; color: white; }
+    .quiz-option.wrong .radio { border-color: #EF4444; background: #EF4444; color: white; }
+    .drag-item { background: #4F46E5; color: white; padding: 10px 18px; border-radius: 8px; cursor: grab; font-weight: 600; display: inline-block; margin: 5px; user-select: none; transition: transform 0.2s; }
+    .drag-item:active { cursor: grabbing; transform: scale(1.05); }
+    .drop-zone { border: 3px dashed #CBD5E1; border-radius: 12px; padding: 20px; min-height: 60px; text-align: center; color: #94A3B8; transition: all 0.3s; background: #F8FAFC; }
+    .drop-zone.drag-over { border-color: #4F46E5; background: #EEF2FF; }
+    .drop-zone.filled { border-color: #14B8A6; background: #F0FDFA; color: #0F766E; }
+    .math-block { background: #F8FAFC; border-radius: 12px; padding: 20px 28px; margin: 16px 0; border-left: 4px solid #4F46E5; }
+    .data-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .data-table th { background: #4F46E5; color: white; padding: 14px; text-align: left; font-weight: 600; }
+    .data-table td { padding: 14px; border-bottom: 1px solid #E2E8F0; }
+    .data-table tr:hover td { background: #F8FAFC; }
+    .sf-sig { color: #14B8A6; font-weight: 700; }
+    .sf-non { color: #EF4444; text-decoration: line-through; opacity: 0.6; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    @media (max-width: 768px) { .slide { padding: 70px 20px 90px 20px; } .timer-container { top: 10px; right: 10px; font-size: 14px; padding: 8px 14px; } .nav-container { padding: 12px 20px; } }
+    .order-item { background: white; border: 2px solid #E2E8F0; border-radius: 10px; padding: 12px 18px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+    .order-item:hover { border-color: #4F46E5; }
+    .order-item.selected { border-color: #4F46E5; background: #EEF2FF; }
+    .order-item.correct-pos { border-color: #14B8A6; background: #F0FDFA; }
+    .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+    .section-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; }
+    .step-content.hidden { display: none; }
+    .calc-input { border: 2px solid #E2E8F0; border-radius: 10px; padding: 10px 16px; font-size: 16px; font-family: 'Inter', sans-serif; width: 140px; transition: border-color 0.2s; }
+    .calc-input:focus { outline: none; border-color: #4F46E5; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-in { animation: fadeInUp 0.5s ease forwards; }
+    .delay-1 { animation-delay: 0.1s; opacity: 0; }
+    .delay-2 { animation-delay: 0.2s; opacity: 0; }
+    .delay-3 { animation-delay: 0.3s; opacity: 0; }
+    .delay-4 { animation-delay: 0.4s; opacity: 0; }
+  </style>
+</head>
+<body>
+
+<div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+<div class="timer-container" id="timerContainer"><i class="fas fa-clock"></i><span id="timerDisplay">40:00</span></div>
+
+<div class="slide-container" id="slideContainer">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active" data-slide="1">
+  <div class="slide-content justify-center items-center text-center">
+    <div class="animate-in">
+      <div class="inline-flex items-center gap-2 bg-indigo-50 text-primary px-5 py-2 rounded-full text-sm font-semibold mb-6">
+        <i class="fas fa-graduation-cap"></i> Synchronous Session — 40 Minutes
+      </div>
+    </div>
+    <h1 class="animate-in delay-1 font-heading text-5xl md:text-6xl font-bold text-dark mb-4">
+      Advanced Measurement<br>& Dimensions
+    </h1>
+    <p class="animate-in delay-2 text-xl text-slate-500 mb-10 max-w-2xl">
+      Dimension Part 2 · Scientific Notation Part 2 · Significant Figures
+    </p>
+    <div class="animate-in delay-3 flex gap-4 mb-12">
+      <span class="badge badge-dimension"><i class="fas fa-ruler-combined mr-1"></i> Dimension</span>
+      <span class="badge badge-scientific"><i class="fas fa-superscript mr-1"></i> Scientific Notation</span>
+      <span class="badge badge-significant"><i class="fas fa-bullseye mr-1"></i> Significant Figures</span>
+    </div>
+    <div class="animate-in delay-4 text-sm text-slate-400">
+      <i class="fas fa-arrow-right mr-2"></i> Tekan tombol Next atau gunakan Arrow Keys untuk memulai
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: LEARNING OBJECTIVES -->
+<div class="slide" data-slide="2">
+  <div class="slide-content">
+    <div class="section-header">
+      <div class="section-icon bg-primary"><i class="fas fa-bullseye"></i></div>
+      <div>
+        <p class="text-sm text-slate-400 font-semibold uppercase tracking-wider">Slide 2</p>
+        <h2 class="font-heading text-3xl font-bold text-dark">Learning Objectives</h2>
+      </div>
+    </div>
+    <p class="text-slate-500 mb-8">Setelah sesi ini, kamu akan mampu:</p>
+    <div class="grid gap-5">
+      <div class="card animate-in flex items-start gap-5">
+        <div class="w-12 h-12 rounded-xl bg-indigo-100 text-primary flex items-center justify-center text-xl font-bold shrink-0">1</div>
+        <div>
+          <h3 class="font-heading font-semibold text-lg text-dark mb-1">Analisis Dimensional Lanjutan</h3>
+          <p class="text-slate-500">Menganalisis dimensi dalam konteks fisika lanjutan, memeriksa kehomogenan persamaan, dan menurunkan rumus fisika.</p>
+        </div>
+      </div>
+      <div class="card animate-in delay-1 flex items-start gap-5">
+        <div class="w-12 h-12 rounded-xl bg-teal-100 text-secondary flex items-center justify-center text-xl font-bold shrink-0">2</div>
+        <div>
+          <h3 class="font-heading font-semibold text-lg text-dark mb-1">Operasi Scientific Notation Kompleks</h3>
+          <p class="text-slate-500">Melakukan perkalian, pembagian, pangkat, dan akar pada bilangan scientific notation dengan tepat.</p>
+        </div>
+      </div>
+      <div class="card animate-in delay-2 flex items-start gap-5">
+        <div class="w-12 h-12 rounded-xl bg-amber-100 text-accent flex items-center justify-center text-xl font-bold shrink-0">3</div>
+        <div>
+          <h3 class="font-heading font-semibold text-lg text-dark mb-1">Penerapan Significant Figures</h3>
+          <p class="text-slate-500">Menentukan dan menerapkan aturan significant figures dalam berbagai operasi perhitungan.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: AGENDA TIMELINE -->
+<div class="slide" data-slide="3">
+  <div class="slide-content">
+    <div class="section-header">
+      <div class="section-icon bg-primary"><i class="fas fa-calendar-alt"></i></div>
+      <div>
+        <p class="text-sm text-slate-400 font-semibold uppercase tracking-wider">Slide 3</p>
+        <h2 class="font-heading text-3xl font-bold text-dark">Agenda Timeline</h2>
+      </div>
+    </div>
+    <div class="card mt-4">
+      <div style="display:flex;align-items:center;gap:0;margin:30px 0;">
+        <div style="flex:1;height:8px;border-radius:4px;position:relative;background:#4F46E5;margin-right:4px;">
+          <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:white;border:3px solid #4F46E5;z-index:2;"></div>
+          <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:#4F46E5;">Opening<br><span style="color:#94a3b8;">3 min</span></div>
+        </div>
+        <div style="flex:1;height:8px;border-radius:4px;position:relative;background:#6366F1;margin-right:4px;">
+          <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:white;border:3px solid #6366F1;z-index:2;"></div>
+          <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:#6366F1;">Dimension Pt.2<br><span style="color:#94a3b8;">12 min</span></div>
+        </div>
+        <div style="flex:1;height:8px;border-radius:4px;position:relative;background:#14B8A6;margin-right:4px;">
+          <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:white;border:3px solid #14B8A6;z-index:2;"></div>
+          <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:#14B8A6;">Scientific Notation Pt.2<br><span style="color:#94a3b8;">13 min</span></div>
+        </div>
+        <div style="flex:1;height:8px;border-radius:4px;position:relative;background:#F59E0B;margin-right:4px;">
+          <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:white;border:3px solid #F59E0B;z-index:2;"></div>
+          <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:#F59E0B;">Significant Figures<br><span style="color:#94a3b8;">10 min</span></div>
+        </div>
+        <div style="flex:1;height:8px;border-radius:4px;position:relative;background:#8B5CF6;">
+          <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:white;border:3px solid #8B5CF6;z-index:2;"></div>
+          <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;color:#8B5CF6;">Synthesis<br><span style="color:#94a3b8;">2 min</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:80px;text-align:center;">
+        <div class="p-4 rounded-xl bg-indigo-50"><div class="text-2xl font-bold text-primary">3</div><div class="text-xs text-slate-500 mt-1">Slides</div></div>
+        <div class="p-4 rounded-xl bg-indigo-50"><div class="text-2xl font-bold text-primary">9</div><div class="text-xs text-slate-500 mt-1">Slides</div></div>
+        <div class="p-4 rounded-xl bg-teal-50"><div class="text-2xl font-bold text-secondary">10</div><div class="text-xs text-slate-500 mt-1">Slides</div></div>
+        <div class="p-4 rounded-xl bg-amber-50"><div class="text-2xl font-bold text-accent">8</div><div class="text-xs text-slate-500 mt-1">Slides</div></div>
+        <div class="p-4 rounded-xl bg-violet-50"><div class="text-2xl font-bold text-violet-600">3</div><div class="text-xs text-slate-500 mt-1">Slides</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: DIMENSION REVIEW -->
+<div class="slide" data-slide="4">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 4 · Review</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Review: Dimensi Dasar</h2>
+    <p class="text-slate-500 mb-6">Hover/tap pada setiap dimensi untuk melihat contoh besaran fisika.</p>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Massa: kg, g, mg'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-primary mb-2">[M]</div>
+        <div class="font-semibold text-dark">Massa</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Panjang: m, cm, km, ft'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-primary mb-2">[L]</div>
+        <div class="font-semibold text-dark">Panjang</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Waktu: s, menit, jam'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-primary mb-2">[T]</div>
+        <div class="font-semibold text-dark">Waktu</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Arus listrik: Ampere'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-primary mb-2">[I]</div>
+        <div class="font-semibold text-dark">Arus Listrik</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Suhu: Kelvin, Celsius'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-secondary mb-2">[Θ]</div>
+        <div class="font-semibold text-dark">Suhu</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Jumlah zat: mol'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-secondary mb-2">[N]</div>
+        <div class="font-semibold text-dark">Jumlah Zat</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center cursor-pointer" onmouseenter="this.querySelector('.dim-ex').textContent='Intensitas cahaya: candela'" onmouseleave="this.querySelector('.dim-ex').textContent=''">
+        <div class="text-3xl font-bold text-secondary mb-2">[J]</div>
+        <div class="font-semibold text-dark">Intensitas Cahaya</div>
+        <div class="dim-ex text-sm text-slate-400 mt-2 h-5"></div>
+      </div>
+      <div class="card text-center bg-gradient-to-br from-primary to-secondary text-white">
+        <div class="text-3xl font-bold mb-2">7</div>
+        <div class="font-semibold">Dimensi Dasar<br>SI</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: DIMENSIONAL ANALYSIS PRINCIPLE -->
+<div class="slide" data-slide="5">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 5</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Prinsip Analisis Dimensional</h2>
+    <div class="card bg-gradient-to-r from-indigo-50 to-white border-indigo-200 mb-6">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center text-xl shrink-0"><i class="fas fa-lightbulb"></i></div>
+        <div>
+          <h3 class="font-heading font-bold text-lg text-primary mb-2">Hukum Homogenitas Dimensional</h3>
+          <p class="text-slate-600 text-lg">"Setiap persamaan fisika harus <strong>homogen secara dimensional</strong> — setiap suku dalam persamaan harus memiliki dimensi yang sama."</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3"><i class="fas fa-check-circle text-green-500 mr-2"></i>Persamaan yang Valid</h4>
+        <div class="math-block">
+          <p class="text-slate-600 mb-2">Gerak lurus berubah beraturan:</p>
+          <div class="text-lg">\(s = vt + \frac{1}{2}at^2\)</div>
+          <div class="mt-3 text-sm text-slate-500">
+            <div>\([s] = [L]\)</div>
+            <div>\([vt] = [L][T]^{-1}[T] = [L]\) ✓</div>
+            <div>\([at^2] = [L][T]^{-2}[T]^2 = [L]\) ✓</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-semibold text-dark mb-3"><i class="fas fa-times-circle text-red-500 mr-2"></i>Persamaan yang Tidak Valid</h4>
+        <div class="math-block" style="border-left-color:#EF4444;">
+          <p class="text-slate-600 mb-2">Contoh palsu:</p>
+          <div class="text-lg">\(s = v + t\)</div>
+          <div class="mt-3 text-sm text-slate-500">
+            <div>\([s] = [L]\)</div>
+            <div>\([v] = [L][T]^{-1} \neq [L]\) ✗</div>
+            <div>\([t] = [T] \neq [L]\) ✗</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: INTERACTIVE DIMENSION CHECK -->
+<div class="slide" data-slide="6">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 6 · Interactive</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Cek Kehomogenan Persamaan</h2>
+    <p class="text-slate-500 mb-6">Klik pada setiap langkah untuk memeriksa kehomogenan persamaan gerak:</p>
+    <div class="math-block text-center text-2xl mb-6">
+      \(s = vt + \frac{1}{2}at^2\)
+    </div>
+    <div class="space-y-3">
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-dark"><i class="fas fa-ruler-horizontal text-primary mr-2"></i>Langkah 1: Dimensi perpindahan s</span>
+          <i class="fas fa-chevron-down text-slate-400"></i>
+        </div>
+        <div class="reveal-content">
+          <p>Perpindahan adalah besaran panjang, sehingga:</p>
+          <div class="text-xl mt-2">\([s] = [L]\)</div>
+        </div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-dark"><i class="fas fa-tachometer-alt text-primary mr-2"></i>Langkah 2: Dimensi suku pertama (vt)</span>
+          <i class="fas fa-chevron-down text-slate-400"></i>
+        </div>
+        <div class="reveal-content">
+          <p>Kecepatan × waktu:</p>
+          <div class="text-xl mt-2">\([v][t] = [L][T]^{-1} \cdot [T] = [L]\)</div>
+          <p class="text-green-600 mt-2"><i class="fas fa-check mr-1"></i>Sama dengan [s] = [L]</p>
+        </div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-dark"><i class="fas fa-rocket text-primary mr-2"></i>Langkah 3: Dimensi suku kedua (½at²)</span>
+          <i class="fas fa-chevron-down text-slate-400"></i>
+        </div>
+        <div class="reveal-content">
+          <p>Percepatan × waktu² (konstanta ½ tidak berdimensi):</p>
+          <div class="text-xl mt-2">\([a][t]^2 = [L][T]^{-2} \cdot [T]^2 = [L]\)</div>
+          <p class="text-green-600 mt-2"><i class="fas fa-check mr-1"></i>Sama dengan [s] = [L]</p>
+        </div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-dark"><i class="fas fa-flag-checkered text-primary mr-2"></i>Kesimpulan</span>
+          <i class="fas fa-chevron-down text-slate-400"></i>
+        </div>
+        <div class="reveal-content">
+          <p class="text-lg">\([s] = [vt] = [at^2] = [L]\)</p>
+          <p class="text-green-600 font-bold mt-2"><i class="fas fa-check-circle mr-1"></i>Persamaan HOMOGEN secara dimensional!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: DRAG AND DROP -->
+<div class="slide" data-slide="7">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 7 · Activity</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Matching Activity</h2>
+    <p class="text-slate-500 mb-6">Seret (drag) besaran fisika ke dimensi yang sesuai:</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3">Besaran (Drag ke sini ↓)</h4>
+        <div style="display:flex;flex-wrap:wrap;" id="dragContainer">
+          <div class="drag-item" draggable="true" data-dim="MLT-2" ondragstart="drag(event)">Gaya</div>
+          <div class="drag-item" draggable="true" data-dim="ML2T-2" ondragstart="drag(event)">Energi</div>
+          <div class="drag-item" draggable="true" data-dim="ML2T-3" ondragstart="drag(event)">Daya</div>
+          <div class="drag-item" draggable="true" data-dim="ML-1T-2" ondragstart="drag(event)">Tekanan</div>
+          <div class="drag-item" draggable="true" data-dim="LT-1" ondragstart="drag(event)">Kecepatan</div>
+          <div class="drag-item" draggable="true" data-dim="LT-2" ondragstart="drag(event)">Percepatan</div>
+        </div>
+        <button onclick="resetDragDrop()" class="mt-4 px-4 py-2 bg-slate-200 rounded-lg text-sm font-semibold hover:bg-slate-300 transition cursor-pointer">
+          <i class="fas fa-redo mr-1"></i> Reset
+        </button>
+      </div>
+      <div>
+        <h4 class="font-semibold text-dark mb-3">Dimensi (Drop di sini)</h4>
+        <div class="space-y-3">
+          <div class="drop-zone" data-accept="MLT-2" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span class="font-mono font-bold">[M][L][T]⁻²</span></div>
+          <div class="drop-zone" data-accept="ML2T-2" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span class="font-mono font-bold">[M][L]²[T]⁻²</span></div>
+          <div class="drop-zone" data-accept="ML2T-3" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span class="font-mono font-bold">[M][L]²[T]⁻³</span></div>
+          <div class="drop-zone" data-accept="ML-1T-2" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span class="font-mono font-bold">[M][L]⁻¹[T]⁻²</span></div>
+          <div class="drop-zone" data-accept="LT-1" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span class="font-mono font-bold">[L][T]⁻¹</span></div>
+          <div class="drop-zone" data-accept="LT-2" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)"><span class="font-mono font-bold">[L][T]⁻²</span></div>
+        </div>
+        <div id="dragFeedback" class="mt-3 text-center font-semibold h-6"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: DERIVING FORMULA -->
+<div class="slide" data-slide="8">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 8</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Mencari Rumus: Periode Pendulum</h2>
+    <p class="text-slate-500 mb-4">Misalkan periode pendulum T bergantung pada massa m, panjang tali l, dan gravitasi g.</p>
+    <div class="math-block text-center text-xl mb-4">
+      \(T \propto m^a \cdot l^b \cdot g^c\)
+    </div>
+    <p class="text-slate-500 mb-4">Klik untuk melihat langkah penyelesaian:</p>
+    <div class="space-y-3">
+      <div class="card cursor-pointer" onclick="toggleStepContent(this)">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold"><span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">1</span> Tulis dimensi setiap besaran</span>
+          <i class="fas fa-chevron-down text-slate-400 step-icon"></i>
+        </div>
+        <div class="step-content hidden mt-3 pl-8">
+          <div class="text-slate-600">\([T] = [T], \quad [m] = [M], \quad [l] = [L], \quad [g] = [L][T]^{-2}\)</div>
+        </div>
+      </div>
+      <div class="card cursor-pointer" onclick="toggleStepContent(this)">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold"><span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">2</span> Substitusi ke persamaan dimensional</span>
+          <i class="fas fa-chevron-down text-slate-400 step-icon"></i>
+        </div>
+        <div class="step-content hidden mt-3 pl-8">
+          <div class="text-slate-600">\([T] = [M]^a [L]^b ([L][T]^{-2})^c = [M]^a [L]^{b+c} [T]^{-2c}\)</div>
+        </div>
+      </div>
+      <div class="card cursor-pointer" onclick="toggleStepContent(this)">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold"><span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">3</span> Samakan pangkat tiap dimensi</span>
+          <i class="fas fa-chevron-down text-slate-400 step-icon"></i>
+        </div>
+        <div class="step-content hidden mt-3 pl-8">
+          <div class="text-slate-600 space-y-1">
+            <div>Untuk [M]: \(0 = a\)</div>
+            <div>Untuk [L]: \(0 = b + c\)</div>
+            <div>Untuk [T]: \(1 = -2c\)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card cursor-pointer" onclick="toggleStepContent(this)">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold"><span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">4</span> Selesaikan sistem persamaan</span>
+          <i class="fas fa-chevron-down text-slate-400 step-icon"></i>
+        </div>
+        <div class="step-content hidden mt-3 pl-8">
+          <div class="text-slate-600 space-y-1">
+            <div>Dari [T]: \(c = -\frac{1}{2}\)</div>
+            <div>Dari [L]: \(b = -c = \frac{1}{2}\)</div>
+            <div>Dari [M]: \(a = 0\)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card cursor-pointer bg-gradient-to-r from-green-50 to-white border-green-200" onclick="toggleStepContent(this)">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-green-700"><span class="bg-green-500 text-white px-2 py-1 rounded text-sm mr-2">5</span> Hasil Akhir</span>
+          <i class="fas fa-chevron-down text-green-500 step-icon"></i>
+        </div>
+        <div class="step-content hidden mt-3 pl-8">
+          <div class="text-xl text-green-700 font-bold">\(T \propto l^{1/2} g^{-1/2} = \sqrt{\frac{l}{g}}\)</div>
+          <p class="text-sm text-slate-500 mt-2">Catatan: Analisis dimensional tidak bisa menentukan konstanta \(2\pi\). Rumus lengkap: \(T = 2\pi\sqrt{l/g}\)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: SPRING QUIZ -->
+<div class="slide" data-slide="9">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 9 · Mini Quiz</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Mini Quiz: Osilasi Pegas</h2>
+    <div class="card mb-6">
+      <p class="text-lg text-slate-700 mb-4">Periode osilasi pegas \(T\) bergantung pada massa beban \(m\) dan konstanta pegas \(k\) (dimensi \( [k] = [M][T]^{-2} \)). Tentukan rumus periode \(T\)!</p>
+      <div class="math-block text-center">
+        \(T \propto m^a \cdot k^b\)
+      </div>
+    </div>
+    <div id="springQuiz">
+      <div class="quiz-option" onclick="checkSpringAnswer(this, 'A')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(T \propto \sqrt{\frac{m}{k}}\)</div>
+      </div>
+      <div class="quiz-option" onclick="checkSpringAnswer(this, 'B')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(T \propto \sqrt{\frac{k}{m}}\)</div>
+      </div>
+      <div class="quiz-option" onclick="checkSpringAnswer(this, 'C')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(T \propto \frac{m}{k}\)</div>
+      </div>
+      <div class="quiz-option" onclick="checkSpringAnswer(this, 'D')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(T \propto m \cdot k\)</div>
+      </div>
+    </div>
+    <div id="springFeedback" class="mt-4 hidden">
+      <div class="card bg-green-50 border-green-200">
+        <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle mr-2"></i>Benar!</h4>
+        <div class="text-slate-600 space-y-1">
+          <div>\([T] = [M]^a ([M][T]^{-2})^b = [M]^{a+b} [T]^{-2b}\)</div>
+          <div>Dari [M]: \(a + b = 0\). Dari [T]: \(-2b = 1 \Rightarrow b = -\frac{1}{2}, a = \frac{1}{2}\)</div>
+          <div>Jadi \(T \propto m^{1/2} k^{-1/2} = \sqrt{m/k}\)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: LIMITATIONS -->
+<div class="slide" data-slide="10">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 10</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Limitasi Analisis Dimensional</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card border-l-4 border-l-amber-400">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fas fa-exclamation-triangle"></i></div>
+          <h3 class="font-heading font-bold text-lg">Tidak Bisa Menentukan Konstanta</h3>
+        </div>
+        <p class="text-slate-600 mb-4">Analisis dimensional hanya memberikan proporsionalitas, bukan konstanta numerik.</p>
+        <div class="bg-slate-50 rounded-lg p-4">
+          <div class="text-sm text-slate-500 mb-2">Contoh: Periode pendulum</div>
+          <div class="text-lg">Dimensional: \(T \propto \sqrt{l/g}\)</div>
+          <div class="text-lg text-primary font-bold mt-1">Actual: \(T = 2\pi\sqrt{l/g}\)</div>
+        </div>
+      </div>
+      <div class="card border-l-4 border-l-red-400">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><i class="fas fa-times-circle"></i></div>
+          <h3 class="font-heading font-bold text-lg">Hanya untuk Besaran Pokok</h3>
+        </div>
+        <p class="text-slate-600 mb-4">Tidak berlaku untuk persamaan yang melibatkan fungsi trigonometri, logaritma, atau eksponensial.</p>
+        <div class="bg-slate-50 rounded-lg p-4">
+          <div class="text-sm text-slate-500 mb-2">Contoh yang tidak bisa:</div>
+          <div class="text-lg">\(y = A \sin(\omega t)\)</div>
+          <div class="text-sm text-slate-500 mt-2">Argumen sin harus tak berdimensi.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-6 bg-gradient-to-r from-indigo-50 to-white">
+      <h4 class="font-semibold text-primary mb-3"><i class="fas fa-lightbulb mr-2"></i>Ingat!</h4>
+      <p class="text-slate-600">Analisis dimensional adalah alat <strong>verifikasi</strong> dan <strong>eksplorasi</strong>, bukan pengganti derivasi matematis penuh.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: CHECKPOINT -->
+<div class="slide" data-slide="11">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 11 · Checkpoint</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Checkpoint: Cek Pemahaman</h2>
+    <div class="card mb-6">
+      <p class="text-lg text-slate-700 mb-4">Manakah dari persamaan berikut yang <strong>homogen secara dimensional</strong>?</p>
+      <div class="math-block text-center text-xl">
+        \(F = ma + \frac{mv^2}{r}\)
+      </div>
+    </div>
+    <div id="checkpointQuiz">
+      <div class="quiz-option" onclick="checkCheckpoint(this, true)">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>Homogen — semua suku memiliki dimensi [M][L][T]⁻²</div>
+      </div>
+      <div class="quiz-option" onclick="checkCheckpoint(this, false)">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>Tidak homogen — suku kedua memiliki dimensi berbeda</div>
+      </div>
+      <div class="quiz-option" onclick="checkCheckpoint(this, false)">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>Tidak bisa ditentukan tanpa nilai numerik</div>
+      </div>
+    </div>
+    <div id="checkpointFeedback" class="mt-4 hidden">
+      <div class="card bg-green-50 border-green-200">
+        <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle mr-2"></i>Benar!</h4>
+        <div class="text-slate-600 space-y-1">
+          <div>\([F] = [M][L][T]^{-2}\)</div>
+          <div>\([ma] = [M][L][T]^{-2}\) ✓</div>
+          <div>\(\left[\frac{mv^2}{r}\right] = \frac{[M]([L][T]^{-1})^2}{[L]} = [M][L][T]^{-2}\) ✓</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: DIMENSION SUMMARY -->
+<div class="slide" data-slide="12">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-dimension">Dimension Part 2</span>
+      <span class="text-sm text-slate-400">Slide 12 · Summary</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Ringkasan: Dimension Part 2</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="card text-center">
+        <div class="w-14 h-14 rounded-full bg-indigo-100 text-primary flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-balance-scale"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Homogenitas</h3>
+        <p class="text-sm text-slate-500">Setiap suku dalam persamaan fisika harus memiliki dimensi yang identik.</p>
+      </div>
+      <div class="card text-center">
+        <div class="w-14 h-14 rounded-full bg-indigo-100 text-primary flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-search"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Derivasi Rumus</h3>
+        <p class="text-sm text-slate-500">Gunakan analisis dimensional untuk menemukan bentuk umum rumus fisika.</p>
+      </div>
+      <div class="card text-center">
+        <div class="w-14 h-14 rounded-full bg-indigo-100 text-primary flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-exclamation-circle"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Limitasi</h3>
+        <p class="text-sm text-slate-500">Tidak dapat menentukan konstanta numerik atau menangani fungsi transcendental.</p>
+      </div>
+    </div>
+    <div class="card mt-6 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-center">
+      <p class="text-lg font-heading font-bold">"One thing to remember..."</p>
+      <p class="text-xl mt-2">Dimensi adalah bahasa universal fisika — setiap besaran dapat dinyatakan dalam [M], [L], dan [T].</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13: SCIENTIFIC NOTATION REVIEW -->
+<div class="slide" data-slide="13">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 13 · Review</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Review: Scientific Notation</h2>
+    <div class="card bg-gradient-to-r from-teal-50 to-white border-teal-200 mb-6">
+      <div class="text-center">
+        <div class="text-3xl font-bold text-secondary mb-2">\(a \times 10^n\)</div>
+        <p class="text-slate-600">dimana <strong>\(1 \leq a < 10\)</strong> dan \(n\) adalah bilangan bulat</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3"><i class="fas fa-arrow-right text-secondary mr-2"></i>Bilangan Kecil → Scientific</h4>
+        <div class="space-y-3">
+          <div class="card flex items-center justify-between">
+            <span class="text-slate-600">0.0000045</span>
+            <i class="fas fa-arrow-right text-slate-300"></i>
+            <span class="font-mono font-bold text-secondary">4.5 × 10⁻⁶</span>
+          </div>
+          <div class="card flex items-center justify-between">
+            <span class="text-slate-600">0.000000001</span>
+            <i class="fas fa-arrow-right text-slate-300"></i>
+            <span class="font-mono font-bold text-secondary">1 × 10⁻⁹</span>
+          </div>
+          <div class="card flex items-center justify-between">
+            <span class="text-slate-600">0.00000000000000000016</span>
+            <i class="fas fa-arrow-right text-slate-300"></i>
+            <span class="font-mono font-bold text-secondary">1.6 × 10⁻¹⁹</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h4 class="font-semibold text-dark mb-3"><i class="fas fa-arrow-left text-secondary mr-2"></i>Bilangan Besar → Scientific</h4>
+        <div class="space-y-3">
+          <div class="card flex items-center justify-between">
+            <span class="font-mono font-bold text-secondary">3.0 × 10⁸</span>
+            <i class="fas fa-arrow-right text-slate-300"></i>
+            <span class="text-slate-600">300,000,000</span>
+          </div>
+          <div class="card flex items-center justify-between">
+            <span class="font-mono font-bold text-secondary">6.022 × 10²³</span>
+            <i class="fas fa-arrow-right text-slate-300"></i>
+            <span class="text-slate-600">Avogadro's number</span>
+          </div>
+          <div class="card flex items-center justify-between">
+            <span class="font-mono font-bold text-secondary">1.496 × 10¹¹</span>
+            <i class="fas fa-arrow-right text-slate-300"></i>
+            <span class="text-slate-600">Jarak Bumi-Matahari (m)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 14: MULTIPLICATION -->
+<div class="slide" data-slide="14">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 14</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Perkalian Scientific Notation</h2>
+    <div class="math-block text-center text-2xl mb-4">
+      \((3 \times 10^4) \times (2 \times 10^{-3}) = \ ?\)
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3">Langkah-langkah:</h4>
+        <div class="space-y-3">
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 1: Kalikan koefisien</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(3 \times 2 = 6\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 2: Jumlahkan eksponen</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(10^4 \times 10^{-3} = 10^{4+(-3)} = 10^1\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 3: Gabungkan</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(6 \times 10^1 = 60\)</div><p class="text-green-600 mt-2"><i class="fas fa-check mr-1"></i>Sudah dalam bentuk scientific notation</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-gradient-to-br from-teal-50 to-white">
+        <h4 class="font-semibold text-dark mb-4"><i class="fas fa-calculator text-secondary mr-2"></i>Rumus Umum</h4>
+        <div class="math-block text-center border-l-secondary">
+          \((a \times 10^m) \times (b \times 10^n) = (a \cdot b) \times 10^{m+n}\)
+        </div>
+        <div class="mt-4 p-4 bg-white rounded-xl border border-teal-200">
+          <p class="text-sm text-slate-500 mb-2">Contoh tambahan:</p>
+          <div class="text-slate-700">\((5 \times 10^{-2}) \times (4 \times 10^5)\)</div>
+          <div class="text-slate-700 mt-1">\(= 20 \times 10^3 = 2 \times 10^4\)</div>
+          <p class="text-xs text-amber-600 mt-2"><i class="fas fa-exclamation-triangle mr-1"></i>Perhatikan: 20 harus diubah menjadi 2 (antara 1-10)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: DIVISION -->
+<div class="slide" data-slide="15">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 15</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Pembagian Scientific Notation</h2>
+    <div class="math-block text-center text-2xl mb-4">
+      \((6 \times 10^7) \div (3 \times 10^2) = \ ?\)
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3">Langkah-langkah:</h4>
+        <div class="space-y-3">
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 1: Bagi koefisien</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(6 \div 3 = 2\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 2: Kurangkan eksponen</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(10^7 \div 10^2 = 10^{7-2} = 10^5\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 3: Gabungkan</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(2 \times 10^5\)</div><p class="text-green-600 mt-2"><i class="fas fa-check mr-1"></i>Hasil akhir</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-gradient-to-br from-teal-50 to-white">
+        <h4 class="font-semibold text-dark mb-4"><i class="fas fa-calculator text-secondary mr-2"></i>Rumus Umum</h4>
+        <div class="math-block text-center border-l-secondary">
+          \((a \times 10^m) \div (b \times 10^n) = (a \div b) \times 10^{m-n}\)
+        </div>
+        <div class="mt-4 p-4 bg-white rounded-xl border border-teal-200">
+          <p class="text-sm text-slate-500 mb-2">Visualisasi "Pembatalan" Eksponen:</p>
+          <div class="text-center text-2xl text-slate-700">
+            \((6 \times 10^7) \div (3 \times 10^2)\)
+          </div>
+          <div class="text-center text-lg text-secondary mt-2">
+            = \(\frac{6}{3} \times \frac{10^7}{10^2} = 2 \times 10^{7-2}\)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 16: POWER -->
+<div class="slide" data-slide="16">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 16</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Pangkat Scientific Notation</h2>
+    <div class="math-block text-center text-2xl mb-4">
+      \((2 \times 10^3)^2 = \ ?\)
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3">Langkah-langkah:</h4>
+        <div class="space-y-3">
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 1: Pangkatkan koefisien</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(2^2 = 4\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 2: Kalikan eksponen dengan pangkat</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\((10^3)^2 = 10^{3 \times 2} = 10^6\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 3: Gabungkan</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(4 \times 10^6\)</div><p class="text-green-600 mt-2"><i class="fas fa-check mr-1"></i>Hasil akhir</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-gradient-to-br from-teal-50 to-white">
+        <h4 class="font-semibold text-dark mb-4"><i class="fas fa-calculator text-secondary mr-2"></i>Rumus Umum</h4>
+        <div class="math-block text-center border-l-secondary">
+          \((a \times 10^m)^n = a^n \times 10^{m \cdot n}\)
+        </div>
+        <div class="mt-4 p-4 bg-white rounded-xl border border-teal-200">
+          <p class="text-sm text-slate-500 mb-2">Contoh tambahan:</p>
+          <div class="text-slate-700">\((3 \times 10^{-2})^3\)</div>
+          <div class="text-slate-700 mt-1">\(= 27 \times 10^{-6} = 2.7 \times 10^{-5}\)</div>
+          <p class="text-xs text-amber-600 mt-2"><i class="fas fa-exclamation-triangle mr-1"></i>27 harus diubah menjadi 2.7</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17: ROOT -->
+<div class="slide" data-slide="17">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 17</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Akar Scientific Notation</h2>
+    <div class="math-block text-center text-2xl mb-4">
+      \(\sqrt{9 \times 10^6} = \ ?\)
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <h4 class="font-semibold text-dark mb-3">Langkah-langkah:</h4>
+        <div class="space-y-3">
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 1: Akarkan koefisien</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(\sqrt{9} = 3\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 2: Bagi eksponen dengan akar</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(\sqrt{10^6} = 10^{6 \div 2} = 10^3\)</div></div>
+          </div>
+          <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+            <div class="flex items-center justify-between"><span class="font-semibold">Langkah 3: Gabungkan</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+            <div class="reveal-content"><div class="text-xl">\(3 \times 10^3 = 3000\)</div><p class="text-green-600 mt-2"><i class="fas fa-check mr-1"></i>Hasil akhir</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="card bg-gradient-to-br from-teal-50 to-white">
+        <h4 class="font-semibold text-dark mb-4"><i class="fas fa-calculator text-secondary mr-2"></i>Rumus Umum</h4>
+        <div class="math-block text-center border-l-secondary">
+          \(\sqrt[n]{a \times 10^m} = \sqrt[n]{a} \times 10^{m/n}\)
+        </div>
+        <div class="mt-4 p-4 bg-white rounded-xl border border-teal-200">
+          <p class="text-sm text-slate-500 mb-2">Contoh tambahan:</p>
+          <div class="text-slate-700">\(\sqrt[3]{8 \times 10^9}\)</div>
+          <div class="text-slate-700 mt-1">\(= 2 \times 10^3 = 2000\)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 18: INTERACTIVE CALCULATOR -->
+<div class="slide" data-slide="18">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 18 · Interactive</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Interactive Calculator</h2>
+    <div class="card mb-6">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:center;">
+        <input type="text" class="calc-input" id="calcA" placeholder="a × 10^m" value="3 × 10^4">
+        <select id="calcOp" class="calc-input" style="width:80px;">
+          <option value="×">×</option>
+          <option value="÷">÷</option>
+          <option value="^">^</option>
+        </select>
+        <input type="text" class="calc-input" id="calcB" placeholder="b × 10^n" value="2 × 10^-3">
+        <button onclick="calculateSciNot()" class="nav-btn nav-btn-primary" style="padding:10px 20px;">Hitung</button>
+      </div>
+    </div>
+    <div id="calcResult" class="hidden">
+      <div class="card bg-gradient-to-r from-teal-50 to-white border-teal-200">
+        <h4 class="font-bold text-secondary mb-3"><i class="fas fa-equals mr-2"></i>Langkah Penyelesaian:</h4>
+        <div id="calcSteps" class="space-y-2 text-slate-700"></div>
+      </div>
+    </div>
+    <div class="card mt-6 bg-amber-50 border-amber-200">
+      <p class="text-sm text-amber-700"><i class="fas fa-lightbulb mr-2"></i><strong>Tips:</strong> Gunakan format "a × 10^m" (contoh: 3 × 10^4, 2 × 10^-3). Untuk pangkat, input kedua adalah eksponen (contoh: 2).</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 19: PHYSICS CONTEXT -->
+<div class="slide" data-slide="19">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 19</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Scientific Notation dalam Fisika</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-12 h-12 rounded-full bg-teal-100 text-secondary flex items-center justify-center text-xl"><i class="fas fa-atom"></i></div>
+          <div>
+            <h3 class="font-heading font-bold text-lg">Massa Elektron</h3>
+            <p class="text-sm text-slate-500">Partikel subatomik</p>
+          </div>
+        </div>
+        <div class="math-block text-center border-l-secondary">
+          \(m_e = 9.11 \times 10^{-31} \text{ kg}\)
+        </div>
+        <p class="text-sm text-slate-500 mt-2">Sangat kecil — butuh 31 angka nol setelah desimal!</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-12 h-12 rounded-full bg-indigo-100 text-primary flex items-center justify-center text-xl"><i class="fas fa-sun"></i></div>
+          <div>
+            <h3 class="font-heading font-bold text-lg">Jarak Bumi-Matahari</h3>
+            <p class="text-sm text-slate-500">Astronomi</p>
+          </div>
+        </div>
+        <div class="math-block text-center border-l-primary">
+          \(d = 1.496 \times 10^{11} \text{ m}\)
+        </div>
+        <p class="text-sm text-slate-500 mt-2">Sekitar 150 juta kilometer.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-12 h-12 rounded-full bg-amber-100 text-accent flex items-center justify-center text-xl"><i class="fas fa-bolt"></i></div>
+          <div>
+            <h3 class="font-heading font-bold text-lg">Kecepatan Cahaya</h3>
+            <p class="text-sm text-slate-500">Elektromagnetisme</p>
+          </div>
+        </div>
+        <div class="math-block text-center border-l-amber-400">
+          \(c = 3.0 \times 10^8 \text{ m/s}\)
+        </div>
+        <p class="text-sm text-slate-500 mt-2">300 juta meter per detik.</p>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-xl"><i class="fas fa-flask"></i></div>
+          <div>
+            <h3 class="font-heading font-bold text-lg">Bilangan Avogadro</h3>
+            <p class="text-sm text-slate-500">Kimia / Fisika</p>
+          </div>
+        </div>
+        <div class="math-block text-center border-l-purple-500">
+          \(N_A = 6.022 \times 10^{23} \text{ mol}^{-1}\)
+        </div>
+        <p class="text-sm text-slate-500 mt-2">Jumlah atom dalam 1 mol zat.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 20: ORDER OF MAGNITUDE -->
+<div class="slide" data-slide="20">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 20 · Activity</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Order of Magnitude Challenge</h2>
+    <p class="text-slate-500 mb-6">Klik untuk mengurutkan dari <strong>terkecil ke terbesar</strong>:</p>
+    <div id="orderChallenge">
+      <div class="order-item" data-value="-31" onclick="selectOrderItem(this)">
+        <i class="fas fa-grip-lines text-slate-300"></i>
+        <span>Massa elektron: <strong>9.11 × 10⁻³¹ kg</strong></span>
+      </div>
+      <div class="order-item" data-value="-9" onclick="selectOrderItem(this)">
+        <i class="fas fa-grip-lines text-slate-300"></i>
+        <span>Diameter virus: <strong>1 × 10⁻⁹ m</strong></span>
+      </div>
+      <div class="order-item" data-value="0" onclick="selectOrderItem(this)">
+        <i class="fas fa-grip-lines text-slate-300"></i>
+        <span>Tinggi manusia: <strong>1.7 × 10⁰ m</strong></span>
+      </div>
+      <div class="order-item" data-value="6" onclick="selectOrderItem(this)">
+        <i class="fas fa-grip-lines text-slate-300"></i>
+        <span>Jarak Jakarta-Surabaya: <strong>7.8 × 10⁵ m</strong></span>
+      </div>
+      <div class="order-item" data-value="11" onclick="selectOrderItem(this)">
+        <i class="fas fa-grip-lines text-slate-300"></i>
+        <span>Jarak Bumi-Matahari: <strong>1.5 × 10¹¹ m</strong></span>
+      </div>
+      <div class="order-item" data-value="26" onclick="selectOrderItem(this)">
+        <i class="fas fa-grip-lines text-slate-300"></i>
+        <span>Diameter galaksi Bima Sakti: <strong>9.5 × 10²⁰ m</strong></span>
+      </div>
+    </div>
+    <div id="orderFeedback" class="mt-4 hidden">
+      <div class="card bg-green-50 border-green-200">
+        <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle mr-2"></i>Benar!</h4>
+        <p class="text-slate-600">Urutan dari terkecil ke terbesar berdasarkan eksponen scientific notation.</p>
+      </div>
+    </div>
+    <button onclick="resetOrderChallenge()" class="mt-4 px-4 py-2 bg-slate-200 rounded-lg text-sm font-semibold hover:bg-slate-300 transition cursor-pointer">
+      <i class="fas fa-redo mr-1"></i> Reset
+    </button>
+  </div>
+</div>
+
+<!-- SLIDE 21: MIXED OPERATIONS -->
+<div class="slide" data-slide="21">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 21</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Mixed Operations</h2>
+    <div class="math-block text-center text-xl mb-6">
+      \((4.2 \times 10^5 + 3.1 \times 10^4) \div (2 \times 10^2) = \ ?\)
+    </div>
+    <div class="card bg-gradient-to-r from-amber-50 to-white border-amber-200 mb-6">
+      <div class="flex items-start gap-3">
+        <i class="fas fa-exclamation-triangle text-accent text-xl mt-1"></i>
+        <div>
+          <h4 class="font-bold text-amber-700">Perhatian!</h4>
+          <p class="text-slate-600">Untuk penjumlahan/pengurangan, <strong>samakan dulu pangkat</strong> sebelum melakukan operasi!</p>
+        </div>
+      </div>
+    </div>
+    <div class="space-y-3">
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between"><span class="font-semibold">Langkah 1: Samakan pangkat untuk penjumlahan</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+        <div class="reveal-content">
+          <div class="text-slate-700">\(3.1 \times 10^4 = 0.31 \times 10^5\)</div>
+          <div class="text-slate-700 mt-1">Jadi: \(4.2 \times 10^5 + 0.31 \times 10^5 = 4.51 \times 10^5\)</div>
+        </div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between"><span class="font-semibold">Langkah 2: Bagi dengan suku kedua</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+        <div class="reveal-content">
+          <div class="text-slate-700">\(4.51 \times 10^5 \div 2 \times 10^2\)</div>
+          <div class="text-slate-700 mt-1">\(= (4.51 \div 2) \times 10^{5-2} = 2.255 \times 10^3\)</div>
+        </div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between"><span class="font-semibold">Langkah 3: Final Answer</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+        <div class="reveal-content">
+          <div class="text-xl text-green-700 font-bold">\(2.255 \times 10^3 = 2255\)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 22: SCIENTIFIC NOTATION POLL -->
+<div class="slide" data-slide="22">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-scientific">Scientific Notation Part 2</span>
+      <span class="text-sm text-slate-400">Slide 22 · Poll</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Quick Poll</h2>
+    <div class="card mb-6">
+      <p class="text-lg text-slate-700 mb-4">Berapakah hasil dari \((5 \times 10^{-3}) \times (4 \times 10^6)\)?</p>
+    </div>
+    <div id="sciPoll">
+      <div class="quiz-option" onclick="checkSciPoll(this, 'A')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(20 \times 10^3\)</div>
+      </div>
+      <div class="quiz-option" onclick="checkSciPoll(this, 'B')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(2 \times 10^4\)</div>
+      </div>
+      <div class="quiz-option" onclick="checkSciPoll(this, 'C')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(20 \times 10^{-18}\)</div>
+      </div>
+      <div class="quiz-option" onclick="checkSciPoll(this, 'D')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>\(0.2 \times 10^5\)</div>
+      </div>
+    </div>
+    <div id="sciPollFeedback" class="mt-4 hidden">
+      <div class="card bg-green-50 border-green-200">
+        <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle mr-2"></i>Benar! Jawabannya B</h4>
+        <div class="text-slate-600">
+          <div>\(5 \times 4 = 20\)</div>
+          <div>\(10^{-3} \times 10^6 = 10^3\)</div>
+          <div>\(20 \times 10^3 = 2 \times 10^4\) (disesuaikan ke format scientific notation)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 23: SIGNIFICANT FIGURES REVIEW -->
+<div class="slide" data-slide="23">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 23 · Review</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Review: Aturan Significant Figures</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="card border-l-4 border-l-green-500">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-sm font-bold">1</div>
+          <h3 class="font-semibold">Non-zero digits</h3>
+        </div>
+        <p class="text-slate-600 text-sm">Semua angka non-zero <strong>selalu significant</strong>.</p>
+        <div class="mt-2 font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">2</span><span class="sf-sig">3</span> → 3 SF</div>
+      </div>
+      <div class="card border-l-4 border-l-green-500">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-sm font-bold">2</div>
+          <h3 class="font-semibold">Captive zeros</h3>
+        </div>
+        <p class="text-slate-600 text-sm">Zero di <strong>antara</strong> non-zero significant.</p>
+        <div class="mt-2 font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">0</span><span class="sf-sig">2</span> → 3 SF</div>
+      </div>
+      <div class="card border-l-4 border-l-red-400">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-sm font-bold">3</div>
+          <h3 class="font-semibold">Leading zeros</h3>
+        </div>
+        <p class="text-slate-600 text-sm">Zero di <strong>depan</strong> angka pertama TIDAK significant.</p>
+        <div class="mt-2 font-mono text-lg"><span class="sf-non">0</span><span class="sf-non">0</span><span class="sf-non">.</span><span class="sf-non">0</span><span class="sf-sig">1</span><span class="sf-sig">2</span><span class="sf-sig">3</span> → 3 SF</div>
+      </div>
+      <div class="card border-l-4 border-l-amber-400">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-sm font-bold">4</div>
+          <h3 class="font-semibold">Trailing zeros</h3>
+        </div>
+        <p class="text-slate-600 text-sm">Zero di <strong>belakang</strong> significant JIKA ada decimal point.</p>
+        <div class="mt-2 font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">2</span><span class="sf-sig">0</span><span class="sf-sig">.</span> → 3 SF</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 24: SF CHEAT SHEET -->
+<div class="slide" data-slide="24">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 24 · Cheat Sheet</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Visual Cheat Sheet</h2>
+    <div class="card overflow-hidden">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Bilangan</th>
+            <th>SF Count</th>
+            <th>Penjelasan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">2</span><span class="sf-sig">3</span></td>
+            <td><span class="badge" style="background:#ECFDF5;color:#047857;">3 SF</span></td>
+            <td class="text-sm text-slate-500">Semua non-zero</td>
+          </tr>
+          <tr>
+            <td class="font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">0</span><span class="sf-sig">0</span><span class="sf-sig">5</span></td>
+            <td><span class="badge" style="background:#ECFDF5;color:#047857;">4 SF</span></td>
+            <td class="text-sm text-slate-500">Captive zeros (di antara 1 dan 5)</td>
+          </tr>
+          <tr>
+            <td class="font-mono text-lg"><span class="sf-non">0</span><span class="sf-non">.</span><span class="sf-non">0</span><span class="sf-sig">0</span><span class="sf-sig">5</span></td>
+            <td><span class="badge" style="background:#ECFDF5;color:#047857;">2 SF</span></td>
+            <td class="text-sm text-slate-500">Leading zeros tidak dihitung</td>
+          </tr>
+          <tr>
+            <td class="font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">2</span><span class="sf-sig">0</span><span class="sf-sig">.</span></td>
+            <td><span class="badge" style="background:#ECFDF5;color:#047857;">3 SF</span></td>
+            <td class="text-sm text-slate-500">Trailing zero + decimal point</td>
+          </tr>
+          <tr>
+            <td class="font-mono text-lg"><span class="sf-sig">1</span><span class="sf-sig">2</span><span class="sf-non">0</span><span class="sf-non">0</span></td>
+            <td><span class="badge" style="background:#FEF3C7;color:#B45309;">2 SF?</span></td>
+            <td class="text-sm text-slate-500">Ambigu! Bisa 2, 3, atau 4. Gunakan notasi scientific: \(1.2 \times 10^3\)</td>
+          </tr>
+          <tr>
+            <td class="font-mono text-lg"><span class="sf-sig">5</span><span class="sf-sig">0</span><span class="sf-sig">.</span><span class="sf-sig">0</span><span class="sf-sig">0</span></td>
+            <td><span class="badge" style="background:#ECFDF5;color:#047857;">4 SF</span></td>
+            <td class="text-sm text-slate-500">Semua trailing zeros significant karena ada decimal</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 25: SF IN MULTIPLICATION -->
+<div class="slide" data-slide="25">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 25</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">SF dalam Perkalian & Pembagian</h2>
+    <div class="card bg-gradient-to-r from-amber-50 to-white border-amber-200 mb-6">
+      <div class="flex items-start gap-3">
+        <i class="fas fa-lightbulb text-accent text-xl mt-1"></i>
+        <div>
+          <h4 class="font-bold text-amber-700">Aturan:</h4>
+          <p class="text-slate-600">Hasil memiliki jumlah SF sama dengan <strong>bilangan dengan SF paling sedikit</strong>.</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card">
+        <h4 class="font-semibold text-dark mb-3"><i class="fas fa-times text-primary mr-2"></i>Perkalian</h4>
+        <div class="math-block text-center text-xl">
+          \(2.34 \times 3.1 = 7.254\)
+        </div>
+        <div class="mt-3 space-y-2 text-sm">
+          <div class="flex justify-between"><span>2.34</span><span class="text-green-600 font-semibold">3 SF</span></div>
+          <div class="flex justify-between"><span>3.1</span><span class="text-green-600 font-semibold">2 SF ← least</span></div>
+          <div class="border-t pt-2 flex justify-between font-bold"><span>Hasil:</span><span class="text-primary">7.3 (2 SF)</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 class="font-semibold text-dark mb-3"><i class="fas fa-divide text-primary mr-2"></i>Pembagian</h4>
+        <div class="math-block text-center text-xl">
+          \(5.678 \div 2.1 = 2.7038...\)
+        </div>
+        <div class="mt-3 space-y-2 text-sm">
+          <div class="flex justify-between"><span>5.678</span><span class="text-green-600 font-semibold">4 SF</span></div>
+          <div class="flex justify-between"><span>2.1</span><span class="text-green-600 font-semibold">2 SF ← least</span></div>
+          <div class="border-t pt-2 flex justify-between font-bold"><span>Hasil:</span><span class="text-primary">2.7 (2 SF)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 26: SF IN ADDITION -->
+<div class="slide" data-slide="26">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 26</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">SF dalam Penjumlahan & Pengurangan</h2>
+    <div class="card bg-gradient-to-r from-amber-50 to-white border-amber-200 mb-6">
+      <div class="flex items-start gap-3">
+        <i class="fas fa-lightbulb text-accent text-xl mt-1"></i>
+        <div>
+          <h4 class="font-bold text-amber-700">Aturan:</h4>
+          <p class="text-slate-600">Hasil memiliki jumlah <strong>tempat desimal</strong> sama dengan bilangan dengan desimal paling sedikit.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 class="font-semibold text-dark mb-3"><i class="fas fa-plus text-primary mr-2"></i>Penjumlahan</h4>
+      <div class="math-block text-center text-xl">
+        \(12.34 + 1.2 = 13.54\)
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-4">
+        <div class="text-center p-3 bg-slate-50 rounded-lg">
+          <div class="text-lg font-mono">12.34</div>
+          <div class="text-sm text-green-600 font-semibold">2 tempat desimal</div>
+        </div>
+        <div class="text-center p-3 bg-slate-50 rounded-lg">
+          <div class="text-lg font-mono">1.2</div>
+          <div class="text-sm text-green-600 font-semibold">1 tempat desimal ← least</div>
+        </div>
+      </div>
+      <div class="mt-4 text-center p-4 bg-primary/5 rounded-lg">
+        <div class="text-2xl font-bold text-primary">13.54 → 13.5</div>
+        <div class="text-sm text-slate-500">Dibulatkan ke 1 tempat desimal</div>
+      </div>
+    </div>
+    <div class="card mt-4">
+      <h4 class="font-semibold text-dark mb-3"><i class="fas fa-minus text-primary mr-2"></i>Pengurangan</h4>
+      <div class="math-block text-center text-xl">
+        \(100.0 - 99.8 = 0.2\)
+      </div>
+      <div class="mt-2 text-center">
+        <span class="text-sm text-slate-500">Keduanya memiliki 1 tempat desimal → hasil: <strong class="text-primary">0.2</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 27: ROUNDING RULES -->
+<div class="slide" data-slide="27">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 27</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Rounding Rules</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="card">
+        <h4 class="font-semibold text-dark mb-4"><i class="fas fa-arrow-up text-green-500 mr-2"></i>Round Half Up</h4>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+            <span class="font-mono">2.5 → 3</span>
+            <span class="text-green-600 text-sm">≥ 5, bulatkan NAik</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+            <span class="font-mono">2.4 → 2</span>
+            <span class="text-green-600 text-sm">&lt; 5, bulatkan TURUN</span>
+          </div>
+          <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+            <span class="font-mono">3.14159 → 3.14</span>
+            <span class="text-green-600 text-sm">3 SF</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 class="font-semibold text-dark mb-4"><i class="fas fa-calculator text-primary mr-2"></i>Interactive Rounding</h4>
+        <div class="space-y-3">
+          <div>
+            <label class="text-sm text-slate-500 mb-1 block">Masukkan angka:</label>
+            <input type="number" id="roundInput" class="calc-input w-full" value="3.14159" step="any">
+          </div>
+          <div>
+            <label class="text-sm text-slate-500 mb-1 block">Jumlah SF yang diinginkan:</label>
+            <input type="number" id="roundSF" class="calc-input w-full" value="3" min="1" max="10">
+          </div>
+          <button onclick="roundNumber()" class="nav-btn nav-btn-primary w-full">Bulatkan</button>
+          <div id="roundResult" class="hidden p-3 bg-green-50 rounded-lg text-center">
+            <div class="text-xl font-bold text-green-700" id="roundOutput"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card mt-6 bg-gradient-to-r from-red-50 to-white border-red-200">
+      <h4 class="font-bold text-red-700 mb-2"><i class="fas fa-exclamation-triangle mr-2"></i>Edge Case</h4>
+      <p class="text-slate-600">Perhatikan perbedaan antara <strong>2.5</strong> (dibulatkan ke 3) dan <strong>2.4</strong> (dibulatkan ke 2). Batasnya adalah tepat 5 — naikkan!</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 28: REAL WORLD APPLICATION -->
+<div class="slide" data-slide="28">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 28</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Mengapa Significant Figures Penting?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="card text-center">
+        <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl mx-auto mb-4"><i class="fas fa-pills"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Dosis Obat</h3>
+        <p class="text-sm text-slate-500">Kesalahan SF dalam perhitungan dosis bisa berakibat fatal. Presisi adalah nyawa.</p>
+      </div>
+      <div class="card text-center">
+        <div class="w-16 h-16 rounded-full bg-indigo-100 text-primary flex items-center justify-center text-3xl mx-auto mb-4"><i class="fas fa-building"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Rekayasa Struktur</h3>
+        <p class="text-sm text-slate-500">Perhitungan beban jembatan dan gedung memerlukan SF yang tepat untuk keamanan.</p>
+      </div>
+      <div class="card text-center">
+        <div class="w-16 h-16 rounded-full bg-teal-100 text-secondary flex items-center justify-center text-3xl mx-auto mb-4"><i class="fas fa-flask"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Eksperimen Lab</h3>
+        <p class="text-sm text-slate-500">Hasil pengukuran hanya seakurat alat yang digunakan — SF mencerminkan presisi alat.</p>
+      </div>
+    </div>
+    <div class="card mt-6">
+      <h4 class="font-semibold text-dark mb-3"><i class="fas fa-quote-left text-slate-300 mr-2"></i>Kutipan</h4>
+      <p class="text-lg text-slate-600 italic">"Significant figures bukan hanya aturan matematika — mereka adalah representasi kejujuran ilmiah tentang seberapa baik kita mengetahui sesuatu."</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 29: SF PRACTICE -->
+<div class="slide" data-slide="29">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 29 · Practice</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Latihan: Tentukan SF</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="card cursor-pointer" onclick="this.querySelector('.sf-answer').classList.toggle('hidden')">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xl">0.00450</span>
+          <i class="fas fa-eye text-slate-400"></i>
+        </div>
+        <div class="sf-answer hidden mt-3 pt-3 border-t">
+          <div class="font-mono text-lg"><span class="sf-non">0.00</span><span class="sf-sig">450</span></div>
+          <p class="text-green-600 font-semibold mt-1">3 SF</p>
+        </div>
+      </div>
+      <div class="card cursor-pointer" onclick="this.querySelector('.sf-answer').classList.toggle('hidden')">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xl">1200.</span>
+          <i class="fas fa-eye text-slate-400"></i>
+        </div>
+        <div class="sf-answer hidden mt-3 pt-3 border-t">
+          <div class="font-mono text-lg"><span class="sf-sig">1200.</span></div>
+          <p class="text-green-600 font-semibold mt-1">4 SF (ada decimal point)</p>
+        </div>
+      </div>
+      <div class="card cursor-pointer" onclick="this.querySelector('.sf-answer').classList.toggle('hidden')">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xl">1.20 × 10³</span>
+          <i class="fas fa-eye text-slate-400"></i>
+        </div>
+        <div class="sf-answer hidden mt-3 pt-3 border-t">
+          <div class="font-mono text-lg"><span class="sf-sig">1.20</span> × 10³</div>
+          <p class="text-green-600 font-semibold mt-1">3 SF</p>
+        </div>
+      </div>
+      <div class="card cursor-pointer" onclick="this.querySelector('.sf-answer').classList.toggle('hidden')">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xl">1001</span>
+          <i class="fas fa-eye text-slate-400"></i>
+        </div>
+        <div class="sf-answer hidden mt-3 pt-3 border-t">
+          <div class="font-mono text-lg"><span class="sf-sig">1001</span></div>
+          <p class="text-green-600 font-semibold mt-1">4 SF (captive zeros)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 30: SF CHECKPOINT -->
+<div class="slide" data-slide="30">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge badge-significant">Significant Figures</span>
+      <span class="text-sm text-slate-400">Slide 30 · Checkpoint</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Checkpoint: SF dalam Operasi</h2>
+    <div class="card mb-6">
+      <p class="text-lg text-slate-700 mb-4">Hitunglah dengan SF yang tepat:</p>
+      <div class="math-block text-center text-xl">
+        \((2.5 \times 3.14) + 4.1 = \ ?\)
+      </div>
+    </div>
+    <div id="sfCheckpointQuiz">
+      <div class="quiz-option" onclick="checkSFCheckpoint(this, 'A')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>11.95</div>
+      </div>
+      <div class="quiz-option" onclick="checkSFCheckpoint(this, 'B')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>12.0</div>
+      </div>
+      <div class="quiz-option" onclick="checkSFCheckpoint(this, 'C')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>11.9</div>
+      </div>
+      <div class="quiz-option" onclick="checkSFCheckpoint(this, 'D')">
+        <div class="radio"><i class="fas fa-check text-xs" style="display:none"></i></div>
+        <div>12</div>
+      </div>
+    </div>
+    <div id="sfCheckpointFeedback" class="mt-4 hidden">
+      <div class="card bg-green-50 border-green-200">
+        <h4 class="font-bold text-green-700 mb-2"><i class="fas fa-check-circle mr-2"></i>Benar! Jawabannya B (12.0)</h4>
+        <div class="text-slate-600 space-y-1">
+          <div>Langkah 1: \(2.5 \times 3.14 = 7.85\) → 2 SF (karena 2.5 memiliki 2 SF) → <strong>7.9</strong></div>
+          <div>Langkah 2: \(7.9 + 4.1 = 12.0\) → 1 tempat desimal (keduanya memiliki 1 desimal)</div>
+          <div>Hasil akhir: <strong>12.0</strong> (3 SF, 1 tempat desimal)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 31: CROSS-TOPIC INTEGRATION -->
+<div class="slide" data-slide="31">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge" style="background:#EDE9FE;color:#7C3AED;">Synthesis</span>
+      <span class="text-sm text-slate-400">Slide 31</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-4">Cross-Topic Integration</h2>
+    <div class="card mb-6 bg-gradient-to-r from-indigo-50 via-teal-50 to-amber-50">
+      <p class="text-lg text-slate-700 mb-4">Soal gabungan yang menggunakan ketiga topik sekaligus:</p>
+      <div class="math-block text-center text-xl border-l-purple-500">
+        \(V = \frac{4}{3}\pi r^3\)
+      </div>
+      <p class="text-slate-600 mt-3">Hitung volume bola dengan \(r = 2.50 \text{ cm}\). Nyatakan dalam <strong>scientific notation</strong> dengan <strong>SF yang tepat</strong>!</p>
+    </div>
+    <div class="space-y-3">
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between"><span class="font-semibold"><span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">1</span> Substitusi nilai</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+        <div class="reveal-content"><div class="text-slate-700">\(V = \frac{4}{3} \times 3.14 \times (2.50)^3\)</div></div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between"><span class="font-semibold"><span class="bg-secondary text-white px-2 py-1 rounded text-sm mr-2">2</span> Hitung (Scientific Notation)</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+        <div class="reveal-content"><div class="text-slate-700">\(V = 65.416... \text{ cm}^3 = 6.54 \times 10^1 \text{ cm}^3\)</div></div>
+      </div>
+      <div class="click-reveal" onclick="this.classList.toggle('revealed')">
+        <div class="flex items-center justify-between"><span class="font-semibold"><span class="bg-accent text-white px-2 py-1 rounded text-sm mr-2">3</span> Tentukan SF</span><i class="fas fa-chevron-down text-slate-400"></i></div>
+        <div class="reveal-content">
+          <div class="text-slate-700">\(r = 2.50\) memiliki <strong>3 SF</strong></div>
+          <div class="text-slate-700 mt-1">\(\pi = 3.14\) memiliki <strong>3 SF</strong></div>
+          <div class="text-slate-700 mt-1">Hasil: <strong>3 SF</strong> → \(6.54 \times 10^1\)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 32: QUICK REVIEW -->
+<div class="slide" data-slide="32">
+  <div class="slide-content">
+    <div class="flex items-center gap-3 mb-2">
+      <span class="badge" style="background:#EDE9FE;color:#7C3AED;">Synthesis</span>
+      <span class="text-sm text-slate-400">Slide 32 · Review</span>
+    </div>
+    <h2 class="font-heading text-3xl font-bold text-dark mb-6">Quick Review</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="card text-center border-t-4 border-t-primary">
+        <div class="w-14 h-14 rounded-full bg-indigo-100 text-primary flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-ruler-combined"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Dimension</h3>
+        <p class="text-sm text-slate-500 mb-3">"One thing to remember..."</p>
+        <div class="text-sm font-semibold text-primary">Setiap persamaan fisika harus homogen secara dimensional — [M], [L], [T] harus seimbang di kedua sisi.</div>
+      </div>
+      <div class="card text-center border-t-4 border-t-secondary">
+        <div class="w-14 h-14 rounded-full bg-teal-100 text-secondary flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-superscript"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Scientific Notation</h3>
+        <p class="text-sm text-slate-500 mb-3">"One thing to remember..."</p>
+        <div class="text-sm font-semibold text-secondary">Untuk operasi, koefisien dioperasikan secara terpisah dari eksponen — pangkat dijumlahkan untuk perkalian, dikurangkan untuk pembagian.</div>
+      </div>
+      <div class="card text-center border-t-4 border-t-accent">
+        <div class="w-14 h-14 rounded-full bg-amber-100 text-accent flex items-center justify-center text-2xl mx-auto mb-4"><i class="fas fa-bullseye"></i></div>
+        <h3 class="font-heading font-bold text-lg mb-2">Significant Figures</h3>
+        <p class="text-sm text-slate-500 mb-3">"One thing to remember..."</p>
+        <div class="text-sm font-semibold text-accent">Perkalian/pembagian: ikuti least SF. Penjumlahan/pengurangan: ikuti least decimal places. Selalu bulatkan half up!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 33: EXIT TICKET -->
+<div class="slide" data-slide="33">
+  <div class="slide-content justify-center items-center text-center">
+    <div class="max-w-3xl w-full">
+      <div class="animate-in">
+        <div class="w-20 h-20 rounded-full bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-4xl mx-auto mb-6">
+          <i class="fas fa-clipboard-check"></i>
+        </div>
+        <h2 class="font-heading text-4xl font-bold text-dark mb-4">Exit Ticket</h2>
+        <p class="text-slate-500 mb-8">Jawab 3 soal berikut untuk menguji pemahamanmu:</p>
+      </div>
+      <div class="space-y-4 text-left">
+        <div class="card animate-in delay-1">
+          <p class="font-semibold text-dark mb-3"><span class="bg-primary text-white px-2 py-1 rounded text-sm mr-2">1</span>Dimension</p>
+          <p class="text-slate-600 text-sm mb-3">Apakah persamaan \(E = mc^2 + mv\) homogen secara dimensional?</p>
+          <div style="display:flex;gap:10px;">
+            <button onclick="exitTicket(1, 'yes')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">Ya</button>
+            <button onclick="exitTicket(1, 'no')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">Tidak</button>
+          </div>
+          <div id="exit1Feedback" class="hidden mt-3 text-sm"></div>
+        </div>
+        <div class="card animate-in delay-2">
+          <p class="font-semibold text-dark mb-3"><span class="bg-secondary text-white px-2 py-1 rounded text-sm mr-2">2</span>Scientific Notation</p>
+          <p class="text-slate-600 text-sm mb-3">Berapakah \((2 \times 10^3)^3\)?</p>
+          <div style="display:flex;gap:10px;">
+            <button onclick="exitTicket(2, 'A')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">6 × 10⁹</button>
+            <button onclick="exitTicket(2, 'B')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">8 × 10⁹</button>
+            <button onclick="exitTicket(2, 'C')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">8 × 10⁶</button>
+          </div>
+          <div id="exit2Feedback" class="hidden mt-3 text-sm"></div>
+        </div>
+        <div class="card animate-in delay-3">
+          <p class="font-semibold text-dark mb-3"><span class="bg-accent text-white px-2 py-1 rounded text-sm mr-2">3</span>Significant Figures</p>
+          <p class="text-slate-600 text-sm mb-3">Berapa SF pada bilangan 0.004050?</p>
+          <div style="display:flex;gap:10px;">
+            <button onclick="exitTicket(3, 'A')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">3</button>
+            <button onclick="exitTicket(3, 'B')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">4</button>
+            <button onclick="exitTicket(3, 'C')" class="flex-1 py-2 bg-slate-100 rounded-lg hover:bg-slate-200 transition text-sm font-semibold">5</button>
+          </div>
+          <div id="exit3Feedback" class="hidden mt-3 text-sm"></div>
+        </div>
+      </div>
+      <div class="mt-8 animate-in delay-4">
+        <p class="text-slate-400 text-sm">Terima kasih telah mengikuti sesi ini!</p>
+        <div class="mt-4 inline-block p-4 bg-white rounded-xl shadow-lg">
+          <i class="fas fa-qrcode text-4xl text-slate-300"></i>
+          <p class="text-xs text-slate-400 mt-2">Scan untuk materi tambahan</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end slide-container -->
+
+<!-- Navigation -->
+<div class="nav-container">
+  <button class="nav-btn nav-btn-secondary" id="prevBtn" onclick="changeSlide(-1)" disabled>
+    <i class="fas fa-chevron-left mr-2"></i> Previous
+  </button>
+  <div class="slide-indicator">
+    Slide <span id="currentSlide">1</span> of <span id="totalSlides">33</span>
+  </div>
+  <button class="nav-btn nav-btn-primary" id="nextBtn" onclick="changeSlide(1)">
+    Next <i class="fas fa-chevron-right ml-2"></i>
+  </button>
+</div>
+
+<script>
+// ===================== SLIDE NAVIGATION =====================
+let currentSlide = 1;
+const totalSlides = 33;
+
+function showSlide(n) {
+  const slides = document.querySelectorAll('.slide');
+  if (n > totalSlides) currentSlide = totalSlides;
+  if (n < 1) currentSlide = 1;
+
+  slides.forEach(slide => slide.classList.remove('active'));
+  document.querySelector(`.slide[data-slide="${currentSlide}"]`).classList.add('active');
+
+  document.getElementById('currentSlide').textContent = currentSlide;
+  document.getElementById('prevBtn').disabled = currentSlide === 1;
+  document.getElementById('nextBtn').disabled = currentSlide === totalSlides;
+
+  // Update progress bar
+  const progress = (currentSlide / totalSlides) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+
+  // Re-render math
+  if (typeof renderMathInElement !== 'undefined') {
+    setTimeout(() => {
+      renderMathInElement(document.querySelector('.slide.active'), {
+        delimiters: [{left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}]
+      });
+    }, 100);
+  }
+}
+
+function changeSlide(n) {
+  currentSlide += n;
+  showSlide(currentSlide);
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') changeSlide(1);
+  if (e.key === 'ArrowLeft') changeSlide(-1);
+});
+
+// ===================== TIMER =====================
+let timeRemaining = 40 * 60; // 40 minutes in seconds
+let timerInterval;
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    document.getElementById('timerDisplay').textContent = 
+      `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    const timerContainer = document.getElementById('timerContainer');
+    if (timeRemaining <= 300 && timeRemaining > 60) {
+      timerContainer.classList.add('warning');
+    } else if (timeRemaining <= 60) {
+      timerContainer.classList.remove('warning');
+      timerContainer.classList.add('danger');
+    }
+
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timerDisplay').textContent = '00:00';
+    }
+  }, 1000);
+}
+
+// ===================== DRAG AND DROP =====================
+function drag(ev) {
+  ev.dataTransfer.setData("text", ev.target.dataset.dim);
+  ev.dataTransfer.setData("id", ev.target.id || ev.target.textContent);
+  ev.target.classList.add('dragging');
+}
+
+function allowDrop(ev) {
+  ev.preventDefault();
+  ev.currentTarget.classList.add('drag-over');
+}
+
+function dragLeave(ev) {
+  ev.currentTarget.classList.remove('drag-over');
+}
+
+function drop(ev) {
+  ev.preventDefault();
+  ev.currentTarget.classList.remove('drag-over');
+  const draggedDim = ev.dataTransfer.getData("text");
+  const targetAccept = ev.currentTarget.dataset.accept;
+  const feedback = document.getElementById('dragFeedback');
+
+  if (draggedDim === targetAccept) {
+    ev.currentTarget.classList.add('filled');
+    ev.currentTarget.innerHTML = '<span class="font-bold text-green-700"><i class="fas fa-check mr-2"></i>Benar!</span>';
+    feedback.textContent = '✓ Matching benar!';
+    feedback.style.color = '#14B8A6';
+  } else {
+    feedback.textContent = '✗ Coba lagi!';
+    feedback.style.color = '#EF4444';
+    setTimeout(() => { feedback.textContent = ''; }, 1500);
+  }
+}
+
+function resetDragDrop() {
+  document.querySelectorAll('.drop-zone').forEach(zone => {
+    zone.classList.remove('filled');
+    zone.innerHTML = '<span class="font-mono font-bold">' + zone.dataset.accept.replace(/([A-Z])/g, '[$1]') + '</span>';
+  });
+  document.getElementById('dragFeedback').textContent = '';
+}
+
+// ===================== STEP TOGGLE =====================
+function toggleStepContent(el) {
+  const content = el.querySelector('.step-content');
+  const icon = el.querySelector('.step-icon');
+  content.classList.toggle('hidden');
+  if (content.classList.contains('hidden')) {
+    icon.classList.remove('fa-chevron-up');
+    icon.classList.add('fa-chevron-down');
+  } else {
+    icon.classList.remove('fa-chevron-down');
+    icon.classList.add('fa-chevron-up');
+  }
+}
+
+// ===================== QUIZ FUNCTIONS =====================
+function checkSpringAnswer(el, answer) {
+  const options = document.querySelectorAll('#springQuiz .quiz-option');
+  options.forEach(opt => { opt.classList.remove('correct', 'wrong'); opt.style.pointerEvents = 'none'; });
+
+  if (answer === 'A') {
+    el.classList.add('correct');
+    document.getElementById('springFeedback').classList.remove('hidden');
+  } else {
+    el.classList.add('wrong');
+    options[0].classList.add('correct');
+  }
+}
+
+function checkCheckpoint(el, isCorrect) {
+  const options = document.querySelectorAll('#checkpointQuiz .quiz-option');
+  options.forEach(opt => { opt.classList.remove('correct', 'wrong'); opt.style.pointerEvents = 'none'; });
+
+  if (isCorrect) {
+    el.classList.add('correct');
+    document.getElementById('checkpointFeedback').classList.remove('hidden');
+  } else {
+    el.classList.add('wrong');
+    options[0].classList.add('correct');
+  }
+}
+
+function checkSciPoll(el, answer) {
+  const options = document.querySelectorAll('#sciPoll .quiz-option');
+  options.forEach(opt => { opt.classList.remove('correct', 'wrong'); opt.style.pointerEvents = 'none'; });
+
+  if (answer === 'B') {
+    el.classList.add('correct');
+    document.getElementById('sciPollFeedback').classList.remove('hidden');
+  } else {
+    el.classList.add('wrong');
+    options[1].classList.add('correct');
+  }
+}
+
+function checkSFCheckpoint(el, answer) {
+  const options = document.querySelectorAll('#sfCheckpointQuiz .quiz-option');
+  options.forEach(opt => { opt.classList.remove('correct', 'wrong'); opt.style.pointerEvents = 'none'; });
+
+  if (answer === 'B') {
+    el.classList.add('correct');
+    document.getElementById('sfCheckpointFeedback').classList.remove('hidden');
+  } else {
+    el.classList.add('wrong');
+    options[1].classList.add('correct');
+  }
+}
+
+// ===================== ORDER CHALLENGE =====================
+let selectedOrder = [];
+function selectOrderItem(el) {
+  if (el.classList.contains('correct-pos')) return;
+
+  const value = parseInt(el.dataset.value);
+  if (selectedOrder.includes(value)) {
+    selectedOrder = selectedOrder.filter(v => v !== value);
+    el.classList.remove('selected');
+  } else {
+    selectedOrder.push(value);
+    el.classList.add('selected');
+  }
+
+  // Check if all selected and in correct order
+  if (selectedOrder.length === 6) {
+    const correctOrder = [-31, -9, 0, 6, 11, 26];
+    const isCorrect = JSON.stringify(selectedOrder) === JSON.stringify(correctOrder);
+
+    if (isCorrect) {
+      document.querySelectorAll('.order-item').forEach(item => item.classList.add('correct-pos'));
+      document.getElementById('orderFeedback').classList.remove('hidden');
+    } else {
+      alert('Urutan belum tepat! Coba lagi.');
+      resetOrderChallenge();
+    }
+  }
+}
+
+function resetOrderChallenge() {
+  selectedOrder = [];
+  document.querySelectorAll('.order-item').forEach(item => {
+    item.classList.remove('selected', 'correct-pos');
+  });
+  document.getElementById('orderFeedback').classList.add('hidden');
+}
+
+// ===================== CALCULATOR =====================
+function calculateSciNot() {
+  const a = document.getElementById('calcA').value;
+  const op = document.getElementById('calcOp').value;
+  const b = document.getElementById('calcB').value;
+  const resultDiv = document.getElementById('calcResult');
+  const stepsDiv = document.getElementById('calcSteps');
+
+  // Simple parsing
+  const parseSci = (str) => {
+    const match = str.match(/([\d.]+)\s*[*x×]?\s*10\^?\s*([+-]?\d+)/);
+    if (!match) return null;
+    return { coef: parseFloat(match[1]), exp: parseInt(match[2]) };
+  };
+
+  const numA = parseSci(a);
+  const numB = parseSci(b);
+
+  if (!numA || !numB) {
+    stepsDiv.innerHTML = '<p class="text-red-600">Format tidak valid. Gunakan: 3 × 10^4</p>';
+    resultDiv.classList.remove('hidden');
+    return;
+  }
+
+  let result, steps = '';
+
+  if (op === '×') {
+    const newCoef = numA.coef * numB.coef;
+    const newExp = numA.exp + numB.exp;
+    steps += `<div>Koefisien: ${numA.coef} × ${numB.coef} = ${newCoef}</div>`;
+    steps += `<div>Eksponen: ${numA.exp} + ${numB.exp} = ${newExp}</div>`;
+    result = formatSci(newCoef, newExp);
+  } else if (op === '÷') {
+    const newCoef = numA.coef / numB.coef;
+    const newExp = numA.exp - numB.exp;
+    steps += `<div>Koefisien: ${numA.coef} ÷ ${numB.coef} = ${newCoef.toFixed(4)}</div>`;
+    steps += `<div>Eksponen: ${numA.exp} - ${numB.exp} = ${newExp}</div>`;
+    result = formatSci(newCoef, newExp);
+  } else if (op === '^') {
+    const power = numB.coef;
+    const newCoef = Math.pow(numA.coef, power);
+    const newExp = numA.exp * power;
+    steps += `<div>Koefisien: ${numA.coef}^${power} = ${newCoef.toFixed(4)}</div>`;
+    steps += `<div>Eksponen: ${numA.exp} × ${power} = ${newExp}</div>`;
+    result = formatSci(newCoef, newExp);
+  }
+
+  steps += `<div class="font-bold text-secondary mt-2">Hasil: ${result}</div>`;
+  stepsDiv.innerHTML = steps;
+  resultDiv.classList.remove('hidden');
+}
+
+function formatSci(coef, exp) {
+  if (coef >= 1 && coef < 10) {
+    return `${coef.toFixed(3).replace(/\.?0+$/, '')} × 10^${exp}`;
+  }
+  // Normalize
+  const expShift = Math.floor(Math.log10(coef));
+  const newCoef = coef / Math.pow(10, expShift);
+  return `${newCoef.toFixed(3).replace(/\.?0+$/, '')} × 10^${exp + expShift}`;
+}
+
+// ===================== ROUNDING =====================
+function roundNumber() {
+  const num = parseFloat(document.getElementById('roundInput').value);
+  const sf = parseInt(document.getElementById('roundSF').value);
+
+  if (isNaN(num) || isNaN(sf)) return;
+
+  const d = Math.floor(Math.log10(Math.abs(num))) + 1;
+  const factor = Math.pow(10, sf - d);
+  const rounded = Math.round(num * factor) / factor;
+
+  document.getElementById('roundOutput').textContent = rounded;
+  document.getElementById('roundResult').classList.remove('hidden');
+}
+
+// ===================== EXIT TICKET =====================
+function exitTicket(q, ans) {
+  const feedback = document.getElementById(`exit${q}Feedback`);
+  feedback.classList.remove('hidden');
+
+  if (q === 1) {
+    if (ans === 'no') {
+      feedback.innerHTML = '<span class="text-green-600"><i class="fas fa-check mr-1"></i>Benar! Suku mc² memiliki dimensi [M][L]²[T]⁻², sedangkan mv memiliki [M][L][T]⁻¹ — tidak homogen!</span>';
+    } else {
+      feedback.innerHTML = '<span class="text-red-600"><i class="fas fa-times mr-1"></i>Salah. Cek dimensi setiap suku lagi.</span>';
+    }
+  } else if (q === 2) {
+    if (ans === 'B') {
+      feedback.innerHTML = '<span class="text-green-600"><i class="fas fa-check mr-1"></i>Benar! 2³ = 8 dan (10³)³ = 10⁹</span>';
+    } else {
+      feedback.innerHTML = '<span class="text-red-600"><i class="fas fa-times mr-1"></i>Salah. Koefisien dipangkatkan: 2³ = 8, eksponen dikalikan: 3×3 = 9</span>';
+    }
+  } else if (q === 3) {
+    if (ans === 'B') {
+      feedback.innerHTML = '<span class="text-green-600"><i class="fas fa-check mr-1"></i>Benar! 0.004050 memiliki 4 SF (4050, leading zeros tidak dihitung)</span>';
+    } else {
+      feedback.innerHTML = '<span class="text-red-600"><i class="fas fa-times mr-1"></i>Salah. Hitung dari angka pertama yang bukan nol: 4, 0, 5, 0</span>';
+    }
+  }
+}
+
+// ===================== INIT =====================
+document.addEventListener('DOMContentLoaded', () => {
+  showSlide(1);
+  startTimer();
+
+  // Init drag items
+  document.querySelectorAll('.drag-item').forEach((item, idx) => {
+    item.id = 'drag-' + idx;
+  });
+
+  // Init KaTeX
+  if (typeof renderMathInElement !== 'undefined') {
+    renderMathInElement(document.body, {
+      delimiters: [{left: '\\(', right: '\\)', display: false}, {left: '\\[', right: '\\]', display: true}]
+    });
+  }
+});
+</script>
+
+</body>
+</html>
